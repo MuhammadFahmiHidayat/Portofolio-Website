@@ -60,6 +60,45 @@
         <div class="results"><div><b>97%</b><span>faster per run</span></div><div><b>6 h → 10 min</b><span>processing time</span></div><div><b>3</b><span>workflows automated</span></div></div>
         <section class="stack" style="gap: 10px"><h3 class="h3">The problem</h3><p class="muted" style="margin: 0; font-size: 16px; line-height: 1.7; max-width: 66ch">The existing process was manual Excel. Each run meant collecting channel exports and consolidating them by hand, and it took about six hours, so every manual step was a chance for an error to reach stakeholders. I first tried to automate it with Power Automate, then moved to a Python builder with a web interface.</p></section>
         <section class="stack" style="gap: 14px"><h3 class="h3">The approach</h3><ol class="steps"><li><span class="n">Step 1</span><b>Upload</b><p>Drop each channel export into the builder.</p></li><li><span class="n">Step 2</span><b>Clean and validate</b><p>Python standardizes columns and flags missing files.</p></li><li><span class="n">Step 3</span><b>Generate</b><p>tNPS and traffic tables and charts are built automatically.</p></li><li><span class="n">Step 4</span><b>Preview and export</b><p>Review, then export the report for stakeholders.</p></li></ol><div class="figs"><figure><img src="images/ssoe/tnps-builder.webp" alt="Upload screen" loading="lazy"><figcaption>Upload screen</figcaption></figure><figure><img src="images/ssoe/tnps-output.webp" alt="Generated charts" loading="lazy"><figcaption>Generated charts</figcaption></figure><figure><img src="images/ssoe/tnps-preview.webp" alt="Preview and export" loading="lazy"><figcaption>Preview and export</figcaption></figure></div></section>
+        <section class="docs" aria-labelledby="tnps-docs">
+          <h3 class="h3" id="tnps-docs">Project notes</h3>
+          <details><summary>Requirements</summary><div class="body">
+            <dl>
+              <dt>User</dt><dd>Whoever prepares the weekly tNPS report.</dd>
+              <dt>Need</dt><dd>Add each week's survey exports to the existing report workbooks without rebuilding them.</dd>
+              <dt>Must keep</dt><dd>Existing pivots, charts, formulas and formatting.</dd>
+              <dt>Must avoid</dt><dd>Adding the same survey response twice.</dd>
+            </dl>
+          </div></details>
+          <details><summary>Flow, before and after</summary><div class="body">
+            <span class="flow-label">Before</span>
+            <ol class="flow"><li>Collect channel exports</li><li>Run Power Automate and Excel macros</li><li>Paste rows into each report</li><li>Extend summaries and charts by hand</li></ol>
+            <span class="flow-label">After</span>
+            <ol class="flow new"><li>Upload the weekly files</li><li>Rows are filtered per channel and checked for duplicates</li><li>Preview the new rows</li><li>Append to the reports</li><li>Export charts to PowerPoint</li></ol>
+          </div></details>
+          <details><summary>Tools and architecture</summary><div class="body">
+            <dl>
+              <dt>Application</dt><dd>Python web app with Flask, served by Waitress on a local computer or office network.</dd>
+              <dt>Excel</dt><dd>openpyxl, plus direct editing of only the target sheet inside the file, so very large workbooks stay safe.</dd>
+              <dt>Output</dt><dd>python-pptx for PowerPoint files with native, editable charts.</dd>
+              <dt>Build</dt><dd>Developed with AI coding assistance from written requirements.</dd>
+            </dl>
+          </div></details>
+          <details><summary>Testing and safeguards</summary><div class="body">
+            <ul>
+              <li>The new rules were written from the old macro and checked against a reference script.</li>
+              <li>New rows are shown for review before anything is written.</li>
+              <li>Responses that already exist are skipped by their ID.</li>
+              <li>A backup is saved before each change.</li>
+            </ul>
+          </div></details>
+          <details><summary>Limits</summary><div class="body">
+            <ul>
+              <li>Copying a chart straight into PowerPoint only works on the computer that runs the app.</li>
+              <li>The detractor tab needs Excel installed on that computer.</li>
+            </ul>
+          </div></details>
+        </section>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px">
           <section class="stack" style="gap: 10px"><h3 class="h3">Minutes instead of hours</h3><p class="muted" style="margin: 0; font-size: 16px; line-height: 1.7">Reports that used to take most of a working day are ready in minutes, so the team spends that time reading the numbers instead of assembling them.</p></section>
           <aside class="learn"><span class="k">What I learned</span><p style="margin: 0; line-height: 1.6">Automating a report starts with writing down every manual step. Once the process is mapped, the code is the easy part.</p><span class="tags"><span>Python</span><span>Excel</span><span>Automation</span><span>tNPS</span></span></aside>
@@ -77,6 +116,45 @@
         <div class="results"><div><b>4 → 1</b><span>vendor formats unified</span></div><div><b>23</b><span>standard columns</span></div><div><b>0</b><span>manual reformatting</span></div></div>
         <section class="stack" style="gap: 10px"><h3 class="h3">The problem</h3><p class="muted" style="margin: 0; font-size: 16px; line-height: 1.7; max-width: 66ch">Before any analysis, each vendor file had to be reshaped by hand so the columns lined up. It was slow, repetitive and easy to get wrong whenever a vendor changed its layout.</p></section>
         <section class="stack" style="gap: 14px"><h3 class="h3">The approach</h3><ol class="steps"><li><span class="n">Step 1</span><b>Upload vendor files</b><p>Raw files from each vendor go into one tool.</p></li><li><span class="n">Step 2</span><b>Detect format</b><p>The tool recognizes which vendor layout it is.</p></li><li><span class="n">Step 3</span><b>Map columns</b><p>Each source column maps into the 23-column standard.</p></li><li><span class="n">Step 4</span><b>Review and export</b><p>An overview shows the standardized result.</p></li></ol><div class="figs"><figure><img src="images/ssoe/gpx-upload.webp" alt="Vendor file upload" loading="lazy"><figcaption>Vendor file upload</figcaption></figure><figure><img src="images/ssoe/gpx-mapping.webp" alt="Column mapping" loading="lazy"><figcaption>Column mapping</figcaption></figure><figure><img src="images/ssoe/gpx-overview.webp" alt="Standardized overview" loading="lazy"><figcaption>Standardized overview</figcaption></figure></div></section>
+        <section class="docs" aria-labelledby="gpx-docs">
+          <h3 class="h3" id="gpx-docs">Project notes</h3>
+          <details><summary>Requirements</summary><div class="body">
+            <dl>
+              <dt>User</dt><dd>Whoever combines the daily vendor transaction files.</dd>
+              <dt>Input</dt><dd>CSV and Excel files from 4 vendors, each with its own columns and separators.</dd>
+              <dt>Output</dt><dd>One Excel file in a 23-column standard.</dd>
+              <dt>Rules</dt><dd>Match columns by header name, keep leading zeros, and show every value that has no match.</dd>
+            </dl>
+          </div></details>
+          <details><summary>Flow, before and after</summary><div class="body">
+            <span class="flow-label">Before</span>
+            <ol class="flow"><li>Run a Power Automate flow</li><li>Repair broken CSV rows with a script</li><li>Combine in an Excel macro</li></ol>
+            <span class="flow-label">After</span>
+            <ol class="flow new"><li>Upload vendor files</li><li>Detect the vendor and check headers</li><li>Repair broken rows</li><li>Map to 23 columns and look up reference data</li><li>Review unmatched values</li><li>Download the Excel or CSV file</li></ol>
+          </div></details>
+          <details><summary>Tools and architecture</summary><div class="body">
+            <dl>
+              <dt>Application</dt><dd>React and TypeScript, built with Vite.</dd>
+              <dt>Processing</dt><dd>Vendor files are processed in the browser, in a Web Worker so the screen stays responsive.</dd>
+              <dt>Excel</dt><dd>SheetJS to read files, a small custom writer to produce the result.</dd>
+              <dt>Build</dt><dd>Developed with AI coding assistance from written requirements.</dd>
+            </dl>
+          </div></details>
+          <details><summary>Testing</summary><div class="body">
+            <ul>
+              <li>Output compared cell by cell with a separate Python script that reproduces the old process: 0 differences on three days of real data, with files uploaded in random order.</li>
+              <li>A file with shuffled columns and one extra column produced the same result, also 0 differences.</li>
+              <li>Unit tests with Vitest.</li>
+            </ul>
+          </div></details>
+          <details><summary>Limits</summary><div class="body">
+            <ul>
+              <li>A file with a missing or renamed required column is rejected, with the column names listed.</li>
+              <li>Values missing from the reference data are marked "Not Found" until that data is completed.</li>
+              <li>A change in business rules needs a code change.</li>
+            </ul>
+          </div></details>
+        </section>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px">
           <section class="stack" style="gap: 10px"><h3 class="h3">Analysis starts immediately</h3><p class="muted" style="margin: 0; font-size: 16px; line-height: 1.7">Transaction data from all four vendors arrives in one format, so comparing vendors no longer needs a manual clean-up step.</p></section>
           <aside class="learn"><span class="k">What I learned</span><p style="margin: 0; line-height: 1.6">A shared data standard is a product in itself. Agreeing on the 23 columns mattered as much as the tool that enforces them.</p><span class="tags"><span>Data mapping</span><span>Dashboard</span><span>Data quality</span></span></aside>
@@ -145,6 +223,46 @@
         <div class="results"><div><b>5–6 h → &lt;10 min</b><span>per monthly report</span></div><div><b>0</b><span>differences from the Excel results</span></div><div><b>12</b><span>PivotTables per month</span></div></div>
         <section class="stack" style="gap: 10px"><h3 class="h3">The problem</h3><p class="muted" style="margin: 0; font-size: 16px; line-height: 1.7; max-width: 66ch">Each month the Hadoop exports for fixed tickets and orders had to be downloaded, cleaned and loaded into Excel templates. The files were large, Excel was slow and sometimes froze, and the formulas and pivots were rebuilt every time. The routine took five to six hours, and the same numbers fed the weekly and monthly customer care decks.</p></section>
         <section class="stack" style="gap: 14px"><h3 class="h3">The approach</h3><ol class="steps"><li><span class="n">Step 1</span><b>Upload</b><p>Drop the monthly Hadoop CSV into the page.</p></li><li><span class="n">Step 2</span><b>Clean and map</b><p>Broken rows are fixed and columns are matched by header name.</p></li><li><span class="n">Step 3</span><b>Calculate</b><p>The same formulas as the Excel template: SLA, LAPUL, GAUL, close rate, ISLA and OSLA.</p></li><li><span class="n">Step 4</span><b>Export</b><p>One Excel file with PivotTables, plus a quick summary by week and region.</p></li></ol><div class="figs"><figure><img src="images/ssoe/rekapin-upload.webp" alt="Blurred upload screen" loading="lazy"><figcaption>Upload screen</figcaption></figure><figure><img src="images/ssoe/rekapin-processing.webp" alt="Blurred processing screen" loading="lazy"><figcaption>Processing</figcaption></figure><figure><img src="images/ssoe/rekapin-report.webp" alt="Blurred report view" loading="lazy"><figcaption>Report view</figcaption></figure></div></section>
+        <section class="docs" aria-labelledby="rekapin-docs">
+          <h3 class="h3" id="rekapin-docs">Project notes</h3>
+          <details><summary>Requirements</summary><div class="body">
+            <dl>
+              <dt>User</dt><dd>Me and anyone preparing the monthly ticket and order reports.</dd>
+              <dt>Input</dt><dd>Large monthly CSV exports from Hadoop.</dd>
+              <dt>Output</dt><dd>An Excel file that matches the old template, with PivotTables, plus summaries by week and region.</dd>
+              <dt>Must have</dt><dd>The same numbers as the manual Excel process.</dd>
+            </dl>
+          </div></details>
+          <details><summary>Flow, before and after</summary><div class="body">
+            <span class="flow-label">Before</span>
+            <ol class="flow"><li>Download the export</li><li>Convert it with a script</li><li>Copy columns into the template</li><li>Fill formulas down</li><li>Refresh pivots</li></ol>
+            <span class="flow-label">After</span>
+            <ol class="flow new"><li>Upload the CSV</li><li>Rows are repaired and columns matched by name</li><li>Formulas are calculated as Excel would</li><li>Review ratios on screen</li><li>Download the Excel file</li></ol>
+          </div></details>
+          <details><summary>Tools and architecture</summary><div class="body">
+            <dl>
+              <dt>Application</dt><dd>React and TypeScript, built with Vite.</dd>
+              <dt>Processing</dt><dd>The report file is read as a stream in a Web Worker inside the browser.</dd>
+              <dt>Excel</dt><dd>A streaming writer built on fflate, so large results do not exhaust memory.</dd>
+              <dt>Build</dt><dd>Developed with AI coding assistance. I defined the steps and checked the results against Excel.</dd>
+            </dl>
+          </div></details>
+          <details><summary>Testing</summary><div class="body">
+            <ul>
+              <li>Ticket formulas compared with Excel's own results: 201,321 rows by 15 columns, 0 differences.</li>
+              <li>The copied columns rechecked cell by cell with a separate Python script.</li>
+              <li>Order values compared cell by cell with the manual file, 0 differences.</li>
+              <li>Unit tests with Vitest.</li>
+            </ul>
+          </div></details>
+          <details><summary>Limits</summary><div class="body">
+            <ul>
+              <li>Ticket results are stored as values, not live formulas, because the lookup sheets are not part of the output.</li>
+              <li>The age of an open ticket is fixed at the moment of processing.</li>
+              <li>Very large files depend on the memory of the user's laptop.</li>
+            </ul>
+          </div></details>
+        </section>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px">
           <section class="stack" style="gap: 10px"><h3 class="h3">Same answers, much faster</h3><p class="muted" style="margin: 0; font-size: 16px; line-height: 1.7">I compared the output with the manual Excel results, 201,321 rows by 15 formula columns for tickets and cell by cell for orders, and found no differences. A 900 MB ticket file takes about 80 seconds in Chrome, and the file stays in the browser.</p></section>
           <aside class="learn"><span class="k">What I learned</span><p style="margin: 0; line-height: 1.6">A shortcut is only useful if it gives the exact same numbers. I trusted Rekapin only after checking it against the Excel output row by row.</p><span class="tags"><span>TypeScript</span><span>React</span><span>Excel</span><span>Reporting</span></span></aside>
